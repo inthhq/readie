@@ -221,12 +221,24 @@ See the full quick start guide [here](${config.quickStartLink}).`
 	};
 };
 
+/**
+ * Mirrors GitHub heading anchors: keeps Unicode letters, numbers, `_` and `-`,
+ * and turns every space into `-` without collapsing runs.
+ */
 const slugifyHeading = (title: string) =>
 	title
-		.toLowerCase()
-		.replaceAll(/[^a-z0-9 -]/g, "")
 		.trim()
-		.replaceAll(/\s+/g, "-");
+		.toLowerCase()
+		.replaceAll(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, "")
+		.replaceAll(" ", "-");
+
+/**
+ * Reads the TOC label from a rendered block, so a user supplied `## ` heading wins.
+ */
+const getSectionTitle = (fallback: string, block: string) => {
+	const firstLine = block.trimStart().split("\n")[0] ?? "";
+	return firstLine.startsWith("## ") ? firstLine.slice(3).trim() : fallback;
+};
 
 /**
  * Creates unique heading anchors by suffixing duplicate slugs.
@@ -244,7 +256,10 @@ const createTocTitles = (config: ReadieConfig, sections: ReadmeSections) => {
 	const tocSectionTitles: TocTitleEntry[] = [
 		["Key Features", sections.featuresBlock],
 		["Prerequisites", sections.prerequisitesBlock],
-		["Quick Start", sections.quickStartBlock],
+		[
+			getSectionTitle("Quick Start", sections.quickStartBlock),
+			sections.quickStartBlock,
+		],
 		["Installation", sections.installationBlock],
 		["Manual Installation", sections.manualInstallationBlock],
 		["Usage", sections.usageBlock],
@@ -254,8 +269,11 @@ const createTocTitles = (config: ReadieConfig, sections: ReadmeSections) => {
 		["Additional Quick Start", sections.quickStartLinkBlock],
 		["Support", sections.supportBlock],
 		["Contributing", sections.contributingBlock],
-		["Security", sections.securityBlock],
-		["License", sections.licenseBlock],
+		[
+			getSectionTitle("Security", sections.securityBlock),
+			sections.securityBlock,
+		],
+		[getSectionTitle("License", sections.licenseBlock), sections.licenseBlock],
 	];
 	const visibleTocSectionTitles = tocSectionTitles.filter(([, section]) =>
 		isNonEmpty(section)

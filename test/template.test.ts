@@ -145,3 +145,34 @@ describe("base readme template", () => {
 		);
 	});
 });
+
+describe("table of contents anchors", () => {
+	it("matches GitHub heading anchors in toc links", () => {
+		const markdown = baseReadmeTemplate(
+			createConfig({
+				customSections: {
+					"API & SDK": "x",
+					"snake_case config": "y",
+					日本語: "z",
+				},
+				includeTableOfContents: true,
+			})
+		);
+
+		expect(markdown).toContain("- [API & SDK](#api--sdk)");
+		expect(markdown).toContain("- [snake_case config](#snake_case-config)");
+		expect(markdown).toContain("- [日本語](#日本語)");
+	});
+
+	it("uses a user supplied quick start heading in the toc", () => {
+		const markdown = baseReadmeTemplate(
+			createConfig({
+				includeTableOfContents: true,
+				quickStart: "## Getting Started\n\nrun it",
+			})
+		);
+
+		expect(markdown).toContain("- [Getting Started](#getting-started)");
+		expect(markdown).not.toContain("(#quick-start)");
+	});
+});
